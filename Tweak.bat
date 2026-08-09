@@ -58,10 +58,12 @@ for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
         
         if defined DEFAULT_VAL (
             :: Write to log
-            echo [!SERVICE_NAME!]>> "%LOG_FILE%"
-            echo Default = !DEFAULT_VAL!>> "%LOG_FILE%"
-            echo Tweak = 4>> "%LOG_FILE%"
-            echo.>> "%LOG_FILE%"
+            (
+                echo [!SERVICE_NAME!]
+                echo Default = !DEFAULT_VAL!
+                echo Tweak = 4
+                echo.
+            ) >> "%LOG_FILE%"
             
             :: Set Start = 4 (Disabled)
             reg add "HKLM\SYSTEM\CurrentControlSet\Services\!SERVICE_NAME!" /v Start /t REG_DWORD /d 4 /f >nul 2>&1
