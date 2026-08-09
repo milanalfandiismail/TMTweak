@@ -58,12 +58,10 @@ for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
         
         if defined DEFAULT_VAL (
             :: Write to log
-            (
-                echo [!SERVICE_NAME!]
-                echo Default = !DEFAULT_VAL!
-                echo Tweak = 4
-                echo.
-            ) >> "%LOG_FILE%"
+            >> "%LOG_FILE%" echo [!SERVICE_NAME!]
+            >> "%LOG_FILE%" echo Default = !DEFAULT_VAL!
+            >> "%LOG_FILE%" echo Tweak = 4
+            >> "%LOG_FILE%" echo.
             
             :: Set Start = 4 (Disabled)
             reg add "HKLM\SYSTEM\CurrentControlSet\Services\!SERVICE_NAME!" /v Start /t REG_DWORD /d 4 /f >nul 2>&1
@@ -74,9 +72,10 @@ for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
             )
         ) else (
             :: Service key or Start value not found
-            echo [!SERVICE_NAME!]>> "%LOG_FILE%"
-            echo Status = Service registry key not found ^(Skipped^)>> "%LOG_FILE%"
-            echo.>> "%LOG_FILE%"
+            >> "%LOG_FILE%" echo [!SERVICE_NAME!]
+            >> "%LOG_FILE%" echo Status = Service registry key not found ^(Skipped^)
+            >> "%LOG_FILE%" echo.
+            
             echo   [SKIP] Service registry key not found
         )
     )
@@ -84,7 +83,7 @@ for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
 
 echo.
 echo ==================================================
-echo Proses tweak selesai! Log disimpan ke: tweak_log.txt
+echo Proses tweak selesai. Log disimpan ke: tweak_log.txt
 echo ==================================================
 echo.
 echo [PERHATIAN / SAFE MODE NOTICE]
