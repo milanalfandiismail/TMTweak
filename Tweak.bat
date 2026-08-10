@@ -33,6 +33,11 @@ echo.
 if exist "%SERVICE_FILE%" (
     echo [1/3] Memproses service dari services.txt...
     echo.
+    >> "%LOG_FILE%" echo --------------------------------------------------
+    >> "%LOG_FILE%" echo [1] SERVICES TWEAKS
+    >> "%LOG_FILE%" echo --------------------------------------------------
+    >> "%LOG_FILE%" echo.
+    
     for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
         set "SERVICE_NAME=%%S"
         for /f "tokens=*" %%A in ("!SERVICE_NAME!") do set "SERVICE_NAME=!SERVICE_NAME!"
@@ -76,14 +81,21 @@ if exist "%SERVICE_FILE%" (
 if exist "%REG_FILE%" (
     echo [2/3] Memproses tweak registry dari registry_tweaks.txt...
     echo.
-    for /f "usebackq eol=# eol=; tokens=1-4 delims=|" %%A in ("%REG_FILE%") do (
+    >> "%LOG_FILE%" echo --------------------------------------------------
+    >> "%LOG_FILE%" echo [2] REGISTRY TWEAKS
+    >> "%LOG_FILE%" echo --------------------------------------------------
+    >> "%LOG_FILE%" echo.
+    
+    for /f "usebackq eol=# eol=; tokens=1-5 delims=|" %%A in ("%REG_FILE%") do (
         set "R_KEY=%%A"
         set "R_VAL=%%B"
         set "R_TYPE=%%C"
         set "R_DATA=%%D"
+        set "R_LABEL=%%E"
+        if "!R_LABEL!"=="" set "R_LABEL=!R_VAL!"
         
         if not "!R_KEY!"=="" if not "!R_VAL!"=="" (
-            echo Processing Registry: !R_VAL!
+            echo Processing Registry: !R_LABEL!
             
             set "CURR_DATA="
             for /f "tokens=3" %%V in ('reg query "!R_KEY!" /v "!R_VAL!" 2^>nul ^| findstr /i "!R_VAL!"') do (
@@ -91,7 +103,7 @@ if exist "%REG_FILE%" (
                 set /a "CURR_DATA=!HEX_V!" 2>nul
             )
             
-            >> "%LOG_FILE%" echo [!R_VAL!]
+            >> "%LOG_FILE%" echo [!R_LABEL!]
             if defined CURR_DATA (
                 >> "%LOG_FILE%" echo Default = !CURR_DATA!
             ) else (
@@ -103,12 +115,12 @@ if exist "%REG_FILE%" (
             reg add "!R_KEY!" /v "!R_VAL!" /t !R_TYPE! /d "!R_DATA!" /f >nul 2>&1
             if !errorlevel! equ 0 (
                 if defined CURR_DATA (
-                    echo   [OK] !R_VAL! set to !R_DATA! ^(Default: !CURR_DATA!^)
+                    echo   [OK] !R_LABEL! set to !R_DATA! ^(Default: !CURR_DATA!^)
                 ) else (
-                    echo   [OK] !R_VAL! set to !R_DATA! ^(Default: Not Set^)
+                    echo   [OK] !R_LABEL! set to !R_DATA! ^(Default: Not Set^)
                 )
             ) else (
-                echo   [FAIL] Failed to update !R_VAL!
+                echo   [FAIL] Failed to update !R_LABEL!
             )
         )
     )
@@ -121,6 +133,10 @@ if exist "%REG_FILE%" (
 :: 3. Process Advanced Class Driver Filters
 echo [3/3] Memproses Advanced Class Driver Filters...
 echo.
+>> "%LOG_FILE%" echo --------------------------------------------------
+>> "%LOG_FILE%" echo [3] ADVANCED CLASS DRIVER FILTERS
+>> "%LOG_FILE%" echo --------------------------------------------------
+>> "%LOG_FILE%" echo.
 set "CLASS_KEY=HKLM\SYSTEM\CurrentControlSet\Control\Class\{71a27cdd-812a-11d0-bec7-08002be2092f}"
 
 :: Clean LowerFilters (rdyboost & fvevol)
