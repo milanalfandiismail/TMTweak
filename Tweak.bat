@@ -172,6 +172,11 @@ if defined OLD_LF (
         >> "%LOG_FILE%" echo.
         echo   [SKIP] LowerFilters already clean
     )
+) else (
+    >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\LowerFilters]
+    >> "%LOG_FILE%" echo Status = Already clean ^(LowerFilters key not present^)
+    >> "%LOG_FILE%" echo.
+    echo   [SKIP] LowerFilters key not present
 )
 
 :: Clean UpperFilters (volsnap)
@@ -204,6 +209,11 @@ if defined OLD_UF (
         >> "%LOG_FILE%" echo.
         echo   [SKIP] UpperFilters already clean
     )
+) else (
+    >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\UpperFilters]
+    >> "%LOG_FILE%" echo Status = Already clean ^(UpperFilters key not present^)
+    >> "%LOG_FILE%" echo.
+    echo   [SKIP] UpperFilters key not present
 )
 
 echo.
