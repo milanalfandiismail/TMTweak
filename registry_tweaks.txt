@@ -1,10 +1,10 @@
 # Background Apps Tweaks
-HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|REG_DWORD|1
-HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search|BackgroundAppGlobalToggle|REG_DWORD|0
-HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsRunInBackground|REG_DWORD|2
+HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|REG_DWORD|1|BackgroundAccess_GlobalUserDisabled
+HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search|BackgroundAppGlobalToggle|REG_DWORD|0|Search_BackgroundAppGlobalToggle
+HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsRunInBackground|REG_DWORD|2|Policies_LetAppsRunInBackground
 
 # Attachment Download Caution Tweak
-HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments|SaveZoneInformation|REG_DWORD|1
+HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments|SaveZoneInformation|REG_DWORD|1|Attachments_SaveZoneInformation
 
 # Core Parking Tweaks
 HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318583|Attributes|REG_DWORD|0|CoreParking_83_Attributes
@@ -13,9 +13,26 @@ HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerSettings\54533251-82be-4824-96c
 HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318584|ValueMax|REG_DWORD|0|CoreParking_84_ValueMax
 
 # Performance & System Tweaks
-HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|REG_DWORD|38
-HKLM\System\CurrentControlSet\Control\Session Manager\kernel|GlobalTimerResolutionRequests|REG_DWORD|1
-HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableLUA|REG_DWORD|0
-HKLM\SYSTEM\CurrentControlSet\Control|SvcHostSplitThresholdInKB|REG_DWORD|67108864
-HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|NonPagedPoolSize|REG_DWORD|1024
-HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|PagedPoolSize|REG_DWORD|1024
+HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|REG_DWORD|38|Win32PrioritySeparation
+HKLM\System\CurrentControlSet\Control\Session Manager\kernel|GlobalTimerResolutionRequests|REG_DWORD|1|GlobalTimerResolutionRequests
+HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableLUA|REG_DWORD|0|EnableLUA
+HKLM\SYSTEM\CurrentControlSet\Control|SvcHostSplitThresholdInKB|REG_DWORD|67108864|SvcHostSplitThresholdInKB
+HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|NonPagedPoolSize|REG_DWORD|1024|NonPagedPoolSize
+HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|PagedPoolSize|REG_DWORD|1024|PagedPoolSize
+
+# Multimedia & Network Optimization (Gaming & Responsiveness)
+HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|NetworkThrottlingIndex|REG_DWORD|ffffffff|NetworkThrottlingIndex
+HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|SystemResponsiveness|REG_DWORD|0|SystemResponsiveness
+
+# Memory Management - Custom Paging File
+HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management|PagingFiles|REG_MULTI_SZ|c:\pagefile.sys 16 16384|PagingFiles
+
+# Group Policy Equivalents (Network & Power)
+HKLM\SOFTWARE\Policies\Microsoft\Windows\Psched|NonBestEffortLimit|REG_DWORD|0|QoS_LimitReservableBandwidth_0
+HKLM\SOFTWARE\Policies\Microsoft\Windows\Power\PowerThrottling|PowerThrottlingOff|REG_DWORD|1|PowerThrottlingOff
+
+# Multi-Plane Overlay (MPO) Black Screen Fix (Alt+Tab / Stretched Aspect Ratio Fix)
+HKLM\SOFTWARE\Microsoft\Windows\Dwm|OverlayTestMode|REG_DWORD|5|MPO_OverlayTestMode_FixBlackScreen
+
+# Disable Automatic Driver Updates via Windows Update
+HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching|SearchOrderConfig|REG_DWORD|0|Disable_Automatic_Driver_Updates

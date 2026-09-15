@@ -16,6 +16,7 @@ if %errorlevel% neq 0 (
 set "SERVICE_FILE=%~dp0services.txt"
 set "REG_FILE=%~dp0registry_tweaks.txt"
 set "LOG_FILE=%~dp0tweak_log.txt"
+set "MANUAL_FILE=%~dp0panduan_manual.txt"
 
 :: Clear / Initialize Log File
 echo ================================================== > "%LOG_FILE%"
@@ -31,14 +32,14 @@ echo.
 
 :: 1. Process services.txt
 if exist "%SERVICE_FILE%" (
-    echo [1/3] Memproses service dari services.txt...
+    echo [1/2] Memproses service dari services.txt...
     echo.
     >> "%LOG_FILE%" echo --------------------------------------------------
     >> "%LOG_FILE%" echo [1] SERVICES TWEAKS
     >> "%LOG_FILE%" echo --------------------------------------------------
     >> "%LOG_FILE%" echo.
     
-    for /f "usebackq eol=; tokens=*" %%S in ("%SERVICE_FILE%") do (
+    for /f "usebackq eol=; eol=# tokens=*" %%S in ("%SERVICE_FILE%") do (
         set "SERVICE_NAME=%%S"
         for /f "tokens=*" %%A in ("!SERVICE_NAME!") do set "SERVICE_NAME=!SERVICE_NAME!"
         
@@ -46,9 +47,8 @@ if exist "%SERVICE_FILE%" (
             echo Processing Service: !SERVICE_NAME!
             
             set "DEFAULT_VAL="
-            for /f "tokens=3" %%V in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services\!SERVICE_NAME!" /v Start 2^>nul ^| findstr /i "Start"') do (
-                set "HEX_VAL=%%V"
-                set /a "DEFAULT_VAL=!HEX_VAL!" 2>nul
+            for /f "tokens=2,*" %%V in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services\!SERVICE_NAME!" /v Start 2^>nul ^| findstr /i "Start"') do (
+                set "DEFAULT_VAL=%%W"
             )
             
             if defined DEFAULT_VAL (
@@ -69,6 +69,14 @@ if exist "%SERVICE_FILE%" (
                 >> "%LOG_FILE%" echo.
                 echo   [SKIP] Service registry key not found
             )
+            
+            :: Check and disable any active per-user service instances (_XXXXX)
+            for /f "tokens=*" %%K in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services" 2^>nul ^| findstr /i /r /c:"Services\\\\!SERVICE_NAME!_[0-9a-fA-F]"') do (
+                reg add "%%K" /v Start /t REG_DWORD /d 4 /f >nul 2>&1
+                if !errorlevel! equ 0 (
+                    echo   [OK] Instance: %%~nxK set to 4
+                )
+            )
         )
     )
     echo.
@@ -79,7 +87,7 @@ if exist "%SERVICE_FILE%" (
 
 :: 2. Process registry_tweaks.txt
 if exist "%REG_FILE%" (
-    echo [2/3] Memproses tweak registry dari registry_tweaks.txt...
+    echo [2/2] Memproses tweak registry dari registry_tweaks.txt...
     echo.
     >> "%LOG_FILE%" echo --------------------------------------------------
     >> "%LOG_FILE%" echo [2] REGISTRY TWEAKS
@@ -98,9 +106,8 @@ if exist "%REG_FILE%" (
             echo Processing Registry: !R_LABEL!
             
             set "CURR_DATA="
-            for /f "tokens=3" %%V in ('reg query "!R_KEY!" /v "!R_VAL!" 2^>nul ^| findstr /i "!R_VAL!"') do (
-                set "HEX_V=%%V"
-                set /a "CURR_DATA=!HEX_V!" 2>nul
+            for /f "tokens=2,*" %%V in ('reg query "!R_KEY!" /v "!R_VAL!" 2^>nul ^| findstr /i "!R_VAL!"') do (
+                set "CURR_DATA=%%W"
             )
             
             >> "%LOG_FILE%" echo [!R_LABEL!]
@@ -130,114 +137,50 @@ if exist "%REG_FILE%" (
     echo.
 )
 
-:: 3. Process Advanced Class Driver Filters
-echo [3/3] Memproses Advanced Class Driver Filters...
+echo ==================================================
+echo Proses tweak otomatis selesai. Log disimpan ke: tweak_log.txt
+echo ==================================================
 echo.
->> "%LOG_FILE%" echo --------------------------------------------------
->> "%LOG_FILE%" echo [3] ADVANCED CLASS DRIVER FILTERS
->> "%LOG_FILE%" echo --------------------------------------------------
->> "%LOG_FILE%" echo.
-set "CLASS_KEY=HKLM\SYSTEM\CurrentControlSet\Control\Class\{71a27cdd-812a-11d0-bec7-08002be2092f}"
-
-:: Clean LowerFilters (rdyboost & fvevol)
-set "OLD_LF="
-for /f "tokens=3*" %%A in ('reg query "%CLASS_KEY%" /v LowerFilters 2^>nul ^| findstr /i "LowerFilters"') do (
-    set "OLD_LF=%%B"
-)
-
-if defined OLD_LF (
-    set "NEW_LF=!OLD_LF!"
-    set "NEW_LF=!NEW_LF:\0rdyboost=!"
-    set "NEW_LF=!NEW_LF:rdyboost\0=!"
-    set "NEW_LF=!NEW_LF:rdyboost=!"
-    set "NEW_LF=!NEW_LF:\0fvevol=!"
-    set "NEW_LF=!NEW_LF:fvevol\0=!"
-    set "NEW_LF=!NEW_LF:fvevol=!"
-    
-    if not "!OLD_LF!"=="!NEW_LF!" (
-        >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\LowerFilters]
-        >> "%LOG_FILE%" echo Default = !OLD_LF!
-        >> "%LOG_FILE%" echo Tweak = !NEW_LF!
-        >> "%LOG_FILE%" echo.
-        
-        if "!NEW_LF!"=="" (
-            reg delete "%CLASS_KEY%" /v LowerFilters /f >nul 2>&1
-        ) else (
-            reg add "%CLASS_KEY%" /v LowerFilters /t REG_MULTI_SZ /d "!NEW_LF!" /f >nul 2>&1
-        )
-        echo   [OK] LowerFilters cleaned: !NEW_LF! ^(Default: !OLD_LF!^)
-    ) else (
-        >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\LowerFilters]
-        >> "%LOG_FILE%" echo Status = Already clean ^(fvevol ^& rdyboost not present^)
-        >> "%LOG_FILE%" echo.
-        echo   [SKIP] LowerFilters already clean
-    )
+echo --------------------------------------------------
+echo [ ! ] PANDUAN MANUAL ^& ADVANCED SERVICES TERSEDIA DI:
+echo       panduan_manual.txt
+echo --------------------------------------------------
+echo File "panduan_manual.txt" telah dibuat untuk referensi Anda:
+echo  1. Cara Membuat System Restore Point
+echo  2. Panduan Advanced Services (Safe Boot & Take Ownership Registry)
+echo  3. Panduan Pengaturan Task Scheduler & Startup Apps
+echo  4. Panduan Group Policy Editor (gpedit.msc)
+echo  5. Panduan Verifikasi Integritas File Sistem (DISM & SFC)
+echo  6. Catatan Khusus Filter Drivers (fvevol, iorate, rdyboost, volsnap)
+echo  7. Multi-Plane Overlay (MPO) Black Screen Fix (Alt+Tab Fix)
+echo  8. Disable Automatic Driver Updates (SearchOrderConfig = 0)
+echo.
+echo ==================================================
+echo [ ? ] VERIFIKASI INTEGRITAS FILE SISTEM ^(DISM ^& SFC^)
+echo ==================================================
+echo Sangat disarankan menjalankan verifikasi file sistem setelah tweak / update Windows.
+echo.
+set "RUN_CHECK="
+set /p "RUN_CHECK=Jalankan DISM RestoreHealth ^& SFC Scannow sekarang? [Y/N] (Default: N): "
+if /i "!RUN_CHECK!"=="Y" (
+    echo.
+    echo ==================================================
+    echo [1/2] Menjalankan DISM /Online /Cleanup-Image /RestoreHealth...
+    echo ==================================================
+    DISM /Online /Cleanup-Image /RestoreHealth
+    echo.
+    echo ==================================================
+    echo [2/2] Menjalankan sfc /scannow...
+    echo ==================================================
+    sfc /scannow
+    echo.
+    echo ==================================================
+    echo [OK] Verifikasi sistem selesai. Silakan restart PC Anda.
+    echo ==================================================
 ) else (
-    >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\LowerFilters]
-    >> "%LOG_FILE%" echo Status = Already clean ^(LowerFilters key not present^)
-    >> "%LOG_FILE%" echo.
-    echo   [SKIP] LowerFilters key not present
+    echo.
+    echo [INFO] Verifikasi sistem dilewati. Anda dapat membacanya nanti di "panduan_manual.txt".
+    echo.
 )
-
-:: Clean UpperFilters (volsnap)
-set "OLD_UF="
-for /f "tokens=3*" %%A in ('reg query "%CLASS_KEY%" /v UpperFilters 2^>nul ^| findstr /i "UpperFilters"') do (
-    set "OLD_UF=%%B"
-)
-
-if defined OLD_UF (
-    set "NEW_UF=!OLD_UF!"
-    set "NEW_UF=!NEW_UF:\0volsnap=!"
-    set "NEW_UF=!NEW_UF:volsnap\0=!"
-    set "NEW_UF=!NEW_UF:volsnap=!"
-    
-    if not "!OLD_UF!"=="!NEW_UF!" (
-        >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\UpperFilters]
-        >> "%LOG_FILE%" echo Default = !OLD_UF!
-        >> "%LOG_FILE%" echo Tweak = !NEW_UF!
-        >> "%LOG_FILE%" echo.
-        
-        if "!NEW_UF!"=="" (
-            reg delete "%CLASS_KEY%" /v UpperFilters /f >nul 2>&1
-        ) else (
-            reg add "%CLASS_KEY%" /v UpperFilters /t REG_MULTI_SZ /d "!NEW_UF!" /f >nul 2>&1
-        )
-        echo   [OK] UpperFilters cleaned: !NEW_UF! ^(Default: !OLD_UF!^)
-    ) else (
-        >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\UpperFilters]
-        >> "%LOG_FILE%" echo Status = Already clean ^(volsnap not present^)
-        >> "%LOG_FILE%" echo.
-        echo   [SKIP] UpperFilters already clean
-    )
-) else (
-    >> "%LOG_FILE%" echo [Class\{71a27cdd-812a-11d0-bec7-08002be2092f}\UpperFilters]
-    >> "%LOG_FILE%" echo Status = Already clean ^(UpperFilters key not present^)
-    >> "%LOG_FILE%" echo.
-    echo   [SKIP] UpperFilters key not present
-)
-
-echo.
 echo ==================================================
-echo Proses tweak selesai. Log disimpan ke: tweak_log.txt
-echo ==================================================
-echo.
-echo [PERHATIAN / SAFE MODE NOTICE]
-echo Service Defender/Security berikut TIDAK dimatikan oleh script ini.
-echo Jika ingin mematikannya, harap lakukan secara manual via SAFE MODE:
-echo.
-echo  - MsSecCore         - wdnisdrv
-echo  - MDCORESVC        - wdnissvc
-echo  - wdboot            - wtd
-echo  - wdfilter          - windefend
-echo  - wildsvc           - wpnservice
-echo  - wpnuserservice
-echo.
-echo ==================================================
-echo [ + ] REKOMENDASI SETELAH TWEAK ^& UPDATE WINDOWS
-echo Jalankan perintah berikut pada CMD ^(Administrator^) setelah selesai tweak / Update Windows:
-echo  1. DISM /Online /Cleanup-Image /RestoreHealth
-echo  2. sfc /scannow
-echo  3. Restart PC
-echo ==================================================
-echo.
 pause

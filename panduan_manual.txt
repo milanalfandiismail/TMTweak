@@ -1,0 +1,160 @@
+================================================================================
+                    PANDUAN MANUAL OPTIMASI WINDOWS
+                   (Gaming, Performance & Diskless)
+================================================================================
+
+DAFTAR ISI:
+1. Cara Membuat System Restore Point (Sangat Disarankan)
+2. Panduan Advanced Services (Safe Boot & Take Ownership Registry)
+3. Panduan Pengaturan Task Scheduler & Startup Apps
+4. Panduan Group Policy Editor (gpedit.msc)
+5. Panduan Verifikasi Integritas File Sistem (DISM & SFC)
+6. Catatan Khusus Filter Drivers (VDisk, BitLocker & ReadyBoost)
+7. Multi-Plane Overlay (MPO) Black Screen Fix (Alt+Tab & Stretched Res)
+8. Disable Automatic Driver Updates (DriverSearching SearchOrderConfig)
+
+--------------------------------------------------------------------------------
+1. CARA MEMBUAT SYSTEM RESTORE POINT
+--------------------------------------------------------------------------------
+Sangat disarankan membuat Restore Point sebelum melakukan tweak manual:
+1. Tekan tombol Windows / buka Windows Search.
+2. Ketik: "View advanced system settings" (atau buka System Properties).
+3. Buka tab "System Protection".
+4. Pada bagian "Protection Settings", pilih drive sistem Anda (biasanya Drive C:).
+5. Klik tombol "Create...".
+6. Berikan nama/deskripsi titik pemulihan (contoh: "Sebelum Tweak Gaming").
+7. Klik "Create" dan tunggu proses selesai hingga muncul notifikasi sukses.
+
+--------------------------------------------------------------------------------
+2. PANDUAN ADVANCED SERVICES (SAFE BOOT & REGISTRY PERMISSIONS)
+--------------------------------------------------------------------------------
+Beberapa service keamanan/sistem Windows dilindungi hak akses khusus (TrustedInstaller)
+dan hanya bisa dinonaktifkan melalui Safe Boot dengan mengambil alih hak kepemilikan.
+
+Path Registry:
+Computer\HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\<NamaService>
+
+Langkah-Langkah:
+1. Masuk ke Safe Boot:
+   - Tekan Win + R -> ketik "msconfig" -> buka tab "Boot" -> centang "Safe boot" -> Restart PC.
+2. Buka Registry Editor (regedit.exe) sebagai Administrator.
+3. Buka path key service yang dituju di:
+   HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\<NamaService>
+4. Klik kanan pada folder service tersebut -> pilih "Permissions...".
+5. Klik tombol "Advanced".
+6. Pada baris "Owner", klik "Change".
+7. Klik "Advanced" -> klik "Find Now".
+8. Pilih user akun lokal Anda atau grup "Administrators" / "Users" -> Klik OK -> Klik OK.
+9. Klik tombol "Disable Inheritance" -> pilih "Remove all inherited permissions from this object".
+10. Klik "Apply" lalu "Yes", kemudian klik "OK".
+11. Buka kembali key service tersebut, ubah value "Start" menjadi 4 (REG_DWORD / Disabled).
+
+Daftar Service Defender / Security Core (Disarankan OFF hanya untuk Diskless / Murni Gaming):
+- MsSecCore
+- MsSecFlt
+- MsSecWfp
+- WdBoot
+- WdNisDrv
+- WdNisSvc
+- WinDefend
+- MDCORESVC
+- wdfilter
+- wtd
+- wildsvc
+
+--------------------------------------------------------------------------------
+3. PANDUAN TASK SCHEDULER & STARTUP APPS
+--------------------------------------------------------------------------------
+A. Task Scheduler (Auto-Update Aplikasi):
+   1. Buka Windows Search -> ketik "Task Scheduler".
+   2. Buka "Task Scheduler Library".
+   3. Nonaktifkan (Disable) task aplikasi auto-update yang tidak diperlukan 
+      (contoh: updater browser, Google Update, Edge Update, utility background).
+
+B. Startup Apps (Aplikasi Otomatis Saat Boot):
+   1. Klik kanan pada Taskbar -> klik "Task Manager" (atau tekan Ctrl + Shift + Esc).
+   2. Buka tab "Startup apps" (ikon speedometer / aplikasi pemula).
+   3. Matikan (Disable) aplikasi pihak ketiga yang tidak perlu berjalan otomatis saat login.
+
+--------------------------------------------------------------------------------
+4. PANDUAN GROUP POLICY EDITOR (gpedit.msc)
+--------------------------------------------------------------------------------
+1. Tekan Win + R -> ketik "gpedit.msc" -> tekan Enter.
+
+A. Limit Reservable Bandwidth (QoS Packet Scheduler):
+   - Path: Computer Configuration > Administrative Templates > Network > QoS Packet Scheduler
+   - Pengaturan: "Limit reservable bandwidth" -> Set ke "Disabled" (atau Enabled dengan 0%).
+   - Fungsi: Mencegah Windows membatasi 20% bandwidth cadangan koneksi internet.
+
+B. Turn off Power Throttling:
+   - Path: Computer Configuration > Administrative Templates > System > Power Throttling Settings
+   - Pengaturan: "Turn off Power Throttling" -> Set ke "Enabled".
+   - Fungsi: Menonaktifkan fitur pembatasan daya CPU agar performa prosesor maksimal.
+
+C. Turn off Real-time Protection (Windows Defender):
+   - Path: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Real-time Protection
+   - Pengaturan: "Turn off real-time protection" -> Set ke "Enabled".
+   - Catatan: Disarankan dibiarkan jika tetap ingin memakai proteksi aktif Windows.
+
+--------------------------------------------------------------------------------
+5. PANDUAN VERIFIKASI INTEGRITAS FILE SISTEM (DISM & SFC)
+--------------------------------------------------------------------------------
+Jalankan perintah berikut melalui Command Prompt (Run as Administrator) setelah
+melakukan perubahan tweak atau setelah melakukan Windows Update:
+
+1. Perbaikan Image Windows:
+   DISM /Online /Cleanup-Image /RestoreHealth
+
+2. Pengecekan & Perbaikan File Sistem:
+   sfc /scannow
+
+3. Restart PC setelah kedua proses di atas mencapai 100%.
+
+--------------------------------------------------------------------------------
+6. CATATAN KHUSUS FILTER DRIVERS (VDISK, BITLOCKER & READYBOOST)
+--------------------------------------------------------------------------------
+Layanan/driver berikut sengaja TIDAK dimatikan otomatis oleh script TMTweak karena
+berkaitan langsung dengan fungsi vdisk, storage stack, dan enkripsi:
+- fvevol   : BitLocker Driver (Dibutuhkan untuk compact vdisk / virtual disk).
+- iorate   : I/O Rate Filter (Dibutuhkan untuk operasi I/O virtual disk).
+- rdyboost : ReadyBoost Filter Driver.
+- volsnap  : Volume Shadow Copy Filter.
+
+Jika Anda menggunakan lingkungan diskless / vdisk yang membutuhkan fitur di atas,
+pastikan driver tersebut tetap aktif.
+
+--------------------------------------------------------------------------------
+7. MULTI-PLANE OVERLAY (MPO) BLACK SCREEN FIX
+--------------------------------------------------------------------------------
+Masalah / Gejala:
+Multi-Plane Overlay (MPO) sering menyebabkan layar menjadi blank / black screen
+pada GPU tertentu (NVIDIA/AMD/Intel). Bug ini umumnya terjadi ketika resolusi di
+dalam game menggunakan aspect ratio berbeda (misalnya 4:3 stretched) sementara
+desktop menggunakan 16:9, sehingga saat melakukan Alt + Tab terjadi black screen,
+stuttering/lag parah, atau memaksa PC untuk di-restart.
+
+Tweak Registry:
+Path  : Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm
+Value : OverlayTestMode
+Type  : REG_DWORD
+Data  : 5
+
+Catatan:
+Tweak ini sudah otomatis dimasukkan ke dalam `registry_tweaks.txt`.
+
+--------------------------------------------------------------------------------
+8. DISABLE AUTOMATIC DRIVER UPDATES (WINDOWS UPDATE)
+--------------------------------------------------------------------------------
+Tujuan:
+Mencegah Windows Update menimpa (overwrite) driver GPU (NVIDIA/AMD/Intel) atau
+driver chipset kustom Anda dengan driver versi standar Microsoft secara otomatis.
+
+Tweak Registry:
+Path  : Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching
+Value : SearchOrderConfig
+Type  : REG_DWORD
+Data  : 0 (Disable automatic driver update) / 1 (Default: Enable)
+
+Catatan:
+Tweak ini sudah otomatis dimasukkan ke dalam `registry_tweaks.txt` dengan nilai 0.
+================================================================================
