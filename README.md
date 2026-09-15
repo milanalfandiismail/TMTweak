@@ -5,7 +5,7 @@
 [![Type](https://img.shields.io/badge/Language-Batch%20%7C%20Registry-orange)]()
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)]()
 
-**TMTweak** adalah paket automasi dan panduan optimasi Windows berorientasi data (*data-driven*) yang dirancang khusus untuk meningkatkan performa gaming kompetitif, responsivitas sistem, latensi rendah, serta kompatibilitas lingkungan *diskless* & *virtual disk (vdisk)*.
+**TMTweak** adalah paket automasi dan panduan optimasi Windows berorientasi data (*data-driven*) yang dirancang khusus untuk meningkatkan performa gaming kompetitif, responsivitas sistem, latensi rendah, privasi maksimal, serta kompatibilitas lingkungan *diskless* & *virtual disk (vdisk)*.
 
 ---
 
@@ -30,12 +30,13 @@
 ## ✨ Fitur Utama
 
 - ⚡ **Data-Driven Architecture**: Skrip `Tweak.bat` tidak bersifat *hardcoded*. Semua daftar service dan tweak registry disimpan di file konfigurasi terpisah (`services.txt` dan `registry_tweaks.txt`).
-- 🛡️ **50+ Safe Windows Services**: Menonaktifkan background services, telemetri, dan logging diagnosa tanpa merusak fungsionalitas inti Windows.
+- 🛡️ **51 Safe Windows Services**: Menonaktifkan background services, telemetri, geolokasi (`lfsvc`), dan logging diagnosa tanpa merusak fungsionalitas inti Windows.
 - 🔄 **Per-User Service Dynamic Disabling**: Otomatis mendeteksi dan menonaktifkan instance user service aktif dengan akhiran acak (misal `webthreatdefusersvc_XXXXX`, `WpnUserService_XXXXX`).
 - 🎮 **Multimedia & Latency Tuning**: Mengatur `NetworkThrottlingIndex` ke `ffffffff` dan `SystemResponsiveness` ke `0` untuk prioritas paket data game maksimum.
 - 💾 **Custom Multi-String Pagefile**: Mengonfigurasi `PagingFiles` (`c:\pagefile.sys 16 16384`) bertipe `REG_MULTI_SZ`.
 - 🖥️ **Multi-Plane Overlay (MPO) Fix**: Mengatasi bug layar hitam (*black screen*), stuttering, atau crash saat Alt+Tab pada game dengan custom aspect ratio (seperti 4:3 *stretched*).
 - 🚫 **Driver Update Overwrite Blocker**: Mencegah Windows Update menimpa driver GPU atau chipset kustom Anda secara sepihak.
+- 🔒 **Privasi & Anti-Telemetri Penuh**: Menonaktifkan pelacakan aktivitas (*Activity History*), telemetri data Microsoft, pencarian web Bing di Start Menu, ID iklan, dan iklan/tips Lock Screen.
 - 📝 **Automatic Logging**: Setiap nilai default sebelum tweak dicatat ke dalam `tweak_log.txt` untuk audit/kemudahan rollback.
 - 🩺 **Interactive DISM & SFC Integration**: Opsi interaktif langsung untuk memeriksa dan memperbaiki integritas file sistem Windows pasca-tweak.
 - 💿 **Unattended Setup Support**: Disertai template `autounattend.xml` untuk integrasi langsung ke installer ISO kustom Windows.
@@ -73,14 +74,19 @@ c:\Project GIT\TMTweak\
 | **Power Throttling** | `HKLM\Policies\...\PowerThrottling` | `PowerThrottlingOff` | `REG_DWORD` | `1` | Mencegah CPU throttling pada aplikasi aktif |
 | **MPO Fix** | `HKLM\SOFTWARE\Microsoft\Windows\Dwm` | `OverlayTestMode` | `REG_DWORD` | `5` | Memperbaiki black screen saat Alt+Tab |
 | **Driver Searching** | `HKLM\...\DriverSearching` | `SearchOrderConfig` | `REG_DWORD` | `0` | Mencegah Windows Update menimpa driver GPU |
+| **Windows Telemetry** | `HKLM\Policies\...\DataCollection` | `AllowTelemetry` | `REG_DWORD` | `0` | Mematikan pengiriman data telemetri ke Microsoft |
+| **Bing Start Search** | `HKCU\Software\Policies\...\Explorer` | `DisableSearchBoxSuggestions` | `REG_DWORD` | `1` | Mematikan hasil web Bing di pencarian Start Menu |
+| **Personalized Ads** | `HKCU\...\AdvertisingInfo` | `Enabled` | `REG_DWORD` | `0` | Mematikan ID iklan & pelacakan iklan tertarget |
+| **Activity History** | `HKLM\Policies\...\System` | `PublishUserActivities` | `REG_DWORD` | `0` | Menghentikan pelacakan riwayat aktivitas user |
+| **Lock Screen Ads** | `HKCU\...\ContentDeliveryManager` | `SubscribedContent-338387Enabled` | `REG_DWORD` | `0` | Menghilangkan tips, fakta, dan promosi Lock Screen |
 | **Core Parking** | `HKLM\...\PowerSettings\...` | `Attributes` & `ValueMax` | `REG_DWORD` | `0` | Membuka kunci seluruh core CPU |
 | **Win32 Priority** | `HKLM\...\PriorityControl` | `Win32PrioritySeparation` | `REG_DWORD` | `38` | Menyesuaikan alokasi quantum foreground |
 | **Global Timer** | `HKLM\...\Session Manager\kernel` | `GlobalTimerResolutionRequests` | `REG_DWORD` | `1` | Memaksa timer resolution presisi tinggi |
 | **Background Apps** | `HKCU & HKLM\...\AppPrivacy` | `GlobalUserDisabled` | `REG_DWORD` | `1` & `2` | Mematikan aplikasi latar belakang UWP |
 
 ### 2. Optimasi Services Otomatis (`services.txt`)
-50 layanan sistem dinonaktifkan (`Start = 4`), mencakup:
-- **Telemetri & Diagnosa**: `diagsvc`, `dsmsvc`, `dssvc`, `DPS`, `WdiSystemHost`.
+51 layanan sistem dinonaktifkan (`Start = 4`), mencakup:
+- **Telemetri, Geolokasi & Diagnosa**: `diagsvc`, `dsmsvc`, `dssvc`, `DPS`, `WdiSystemHost`, `lfsvc`.
 - **Notifikasi & Sinkronisasi**: `CDPSvc`, `WpnService`, `WpnUserService`, `BcastDVRUserService`.
 - **Fitur Windows yang jarang dipakai**: `bluetoothuserservice`, `bthusb`, `cdfs`, `circlass`, `scardsvr`, `scfilter`, `wbengine`, `GameInputSvc`, `RmSvc`.
 - **Keamanan Web Ringan**: `webthreatdefsvc`, `webthreatdefusersvc`.
@@ -106,7 +112,7 @@ Sebelum menjalankan modifikasi sistem:
 2. Pilih **"Run as administrator"**.
 3. Skrip akan otomatis:
    - Memeriksa hak akses administrator.
-   - Menerapkan penonaktifan 50 services dari `services.txt`.
+   - Menerapkan penonaktifan 51 services dari `services.txt`.
    - Mengaplikasikan seluruh konfigurasi registry dari `registry_tweaks.txt`.
    - Menyimpan seluruh status nilai default ke `tweak_log.txt`.
 

@@ -12,6 +12,7 @@ DAFTAR ISI:
 6. Catatan Khusus Filter Drivers (VDisk, BitLocker & ReadyBoost)
 7. Multi-Plane Overlay (MPO) Black Screen Fix (Alt+Tab & Stretched Res)
 8. Disable Automatic Driver Updates (DriverSearching SearchOrderConfig)
+9. Panduan Privasi, Anti-Telemetri & Anti-Iklan Windows
 
 --------------------------------------------------------------------------------
 1. CARA MEMBUAT SYSTEM RESTORE POINT
@@ -157,4 +158,29 @@ Data  : 0 (Disable automatic driver update) / 1 (Default: Enable)
 
 Catatan:
 Tweak ini sudah otomatis dimasukkan ke dalam `registry_tweaks.txt` dengan nilai 0.
+
+--------------------------------------------------------------------------------
+9. PRIVASI, ANTI-TELEMETRI & ANTI-IKLAN WINDOWS
+--------------------------------------------------------------------------------
+Tujuan:
+Menghentikan Windows mengirim data telemetri diagnostik latar belakang, mematikan
+pencarian web Bing di Start Menu, menonaktifkan ID iklan & pelacakan aktivitas,
+serta menghilangkan iklan/tips di Lock Screen.
+
+Daftar Registry Tweak (Otomatis dieksekusi via `registry_tweaks.txt`):
+1. Disable Windows Telemetry & Data Collection:
+   - Path: HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+   - Value: AllowTelemetry = 0 (REG_DWORD)
+2. Disable Bing Web Results in Start Menu Search:
+   - Path: HKCU\Software\Policies\Microsoft\Windows\Explorer
+   - Value: DisableSearchBoxSuggestions = 1 (REG_DWORD)
+3. Disable Personalized Ads & Advertising ID:
+   - Path: HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo
+   - Value: Enabled = 0 (REG_DWORD)
+4. Turn Off Activity History Tracking:
+   - Path: HKLM\SOFTWARE\Policies\Microsoft\Windows\System
+   - Value: PublishUserActivities = 0 (REG_DWORD)
+5. Remove Lock Screen Tips & Ads:
+   - Path: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+   - Value: SubscribedContent-338387Enabled = 0 (REG_DWORD)
 ================================================================================

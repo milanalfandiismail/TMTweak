@@ -28,6 +28,7 @@ filecrypt
 filetrace
 flypdisk
 GameInputSvc
+lfsvc
 lltdio
 lltsvc
 ndu

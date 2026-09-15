@@ -36,3 +36,10 @@ HKLM\SOFTWARE\Microsoft\Windows\Dwm|OverlayTestMode|REG_DWORD|5|MPO_OverlayTestM
 
 # Disable Automatic Driver Updates via Windows Update
 HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching|SearchOrderConfig|REG_DWORD|0|Disable_Automatic_Driver_Updates
+
+# Privacy & Telemetry Tweaks
+HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|REG_DWORD|0|Disable_AllowTelemetry
+HKCU\Software\Policies\Microsoft\Windows\Explorer|DisableSearchBoxSuggestions|REG_DWORD|1|Disable_SearchBoxSuggestions_BingSearch
+HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo|Enabled|REG_DWORD|0|Disable_AdvertisingInfo_PersonalizedAds
+HKLM\SOFTWARE\Policies\Microsoft\Windows\System|PublishUserActivities|REG_DWORD|0|Disable_PublishUserActivities
+HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338387Enabled|REG_DWORD|0|Disable_LockScreen_TipsAndAds

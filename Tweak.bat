@@ -154,6 +154,7 @@ echo  5. Panduan Verifikasi Integritas File Sistem (DISM & SFC)
 echo  6. Catatan Khusus Filter Drivers (fvevol, iorate, rdyboost, volsnap)
 echo  7. Multi-Plane Overlay (MPO) Black Screen Fix (Alt+Tab Fix)
 echo  8. Disable Automatic Driver Updates (SearchOrderConfig = 0)
+echo  9. Privasi, Anti-Telemetri & Anti-Iklan Windows
 echo.
 echo ==================================================
 echo [ ? ] VERIFIKASI INTEGRITAS FILE SISTEM ^(DISM ^& SFC^)
